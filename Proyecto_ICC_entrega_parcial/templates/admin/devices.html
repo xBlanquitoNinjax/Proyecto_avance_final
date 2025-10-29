@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Gestión de Dispositivos</h2>
+    <a href="{{ url_for('admin.dashboard') }}" class="btn btn-secondary">← Volver</a>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h5 class="card-title mb-0">Dispositivos de la Empresa (20 unidades)</h5>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            {% for device in devices %}
+            <div class="col-md-3 mb-3">
+                <div class="card {% if device.is_used %}border-success{% else %}border-primary{% endif %}">
+                    <div class="card-body text-center">
+                        <h5 class="card-title">{{ device.device_code }}</h5>
+                        <p class="card-text">
+                            {% if device.is_used %}
+                                <span class="badge bg-success">En Uso</span>
+                            {% else %}
+                                <span class="badge bg-primary">Disponible</span>
+                            {% endif %}
+                        </p>
+                        <small class="text-muted">
+                            Creado: {{ device.created_at.strftime('%d/%m/%Y') }}
+                        </small>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h6 class="card-title mb-0">Resumen</h6>
+            </div>
+            <div class="card-body">
+                <ul class="list-group">
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span>Total Dispositivos:</span>
+                        <span class="badge bg-primary">{{ devices|length }}</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span>Disponibles:</span>
+                        <span class="badge bg-success">{{ devices|selectattr('is_used', 'equalto', false)|list|length }}</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span>En Uso:</span>
+                        <span class="badge bg-warning">{{ devices|selectattr('is_used', 'equalto', true)|list|length }}</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

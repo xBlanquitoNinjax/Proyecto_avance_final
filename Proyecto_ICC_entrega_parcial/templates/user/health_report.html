@@ -1,0 +1,163 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <h2>📊 Mi Reporte de Salud</h2>
+        <p class="text-muted">Análisis de tus lecturas cardíacas de los últimos 7 días</p>
+    </div>
+    <div class="col-md-4 text-end">
+        <a href="{{ url_for('user.dashboard') }}" class="btn btn-secondary">← Volver al Dashboard</a>
+    </div>
+</div>
+
+<!-- Resumen Estadístico -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card bg-primary text-white">
+            <div class="card-body text-center">
+                <h5>{{ total_readings }}</h5>
+                <p>Total Lecturas</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-success text-white">
+            <div class="card-body text-center">
+                <h5>{{ normal_readings }}</h5>
+                <p>Lecturas Normales</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-warning text-white">
+            <div class="card-body text-center">
+                <h5>{{ "%.1f"|format(avg_bpm) }}</h5>
+                <p>BPM Promedio</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card {% if alert_percentage > 30 %}bg-danger{% else %}bg-info{% endif %} text-white">
+            <div class="card-body text-center">
+                <h5>{{ "%.1f"|format(alert_percentage) }}%</h5>
+                <p>Alertas</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Mensaje de Salud -->
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">💬 Análisis de tu Salud</h5>
+            </div>
+            <div class="card-body">
+                {% for message in health_message %}
+                <div class="alert alert-info">
+                    {{ message }}
+                </div>
+                {% endfor %}
+                
+                <h6>💡 Recomendaciones Personalizadas:</h6>
+                <ul>
+                    {% for tip in health_tips %}
+                    <li>{{ tip }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h6 class="card-title mb-0">📈 Progreso Semanal</h6>
+            </div>
+            <div class="card-body">
+                <canvas id="weeklyChart" height="200"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Últimas Lecturas -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">📋 Historial Reciente (Últimos 7 días)</h5>
+            </div>
+            <div class="card-body">
+                {% if recent_data %}
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>BPM</th>
+                                <th>Estado</th>
+                                <th>Fecha/Hora</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for data in recent_data[:10] %}
+                            <tr>
+                                <td>{{ data.bpm }}</td>
+                                <td>
+                                    {% if data.is_alert %}
+                                        <span class="badge bg-danger">Alerta</span>
+                                    {% else %}
+                                        <span class="badge bg-success">Normal</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ data.timestamp.strftime('%d/%m/%Y %H:%M') }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted">No hay lecturas registradas en los últimos 7 días.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Gráfica semanal
+fetch('/user/api/weekly-report')
+    .then(response => response.json())
+    .then(data => {
+        const ctx = document.getElementById('weeklyChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: data.map(d => d.date),
+                datasets: [{
+                    label: 'BPM Promedio',
+                    data: data.map(d => d.avg_bpm),
+                    borderColor: '#007bff',
+                    backgroundColor: 'rgba(0, 123, 255, 0.1)',
+                    tension: 0.4,
+                    fill: true
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: {
+                        beginAtZero: false,
+                        suggestedMin: 40,
+                        suggestedMax: 120
+                    }
+                }
+            }
+        });
+    });
+</script>
+{% endblock %}

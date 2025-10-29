@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <h2>Mi Panel de Monitoreo</h2>
+        <p class="text-muted">Bienvenido al sistema de monitoreo cardíaco</p>
+    </div>
+    <div class="col-md-4 text-end">
+        <a href="{{ url_for('user.monitoring') }}" class="btn btn-primary">📊 Monitoreo en Tiempo Real</a>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="card bg-light">
+            <div class="card-body text-center">
+                <h3>{{ total_readings }}</h3>
+                <p class="card-text">Lecturas Totales</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card bg-light">
+            <div class="card-body text-center">
+                <h3>{{ alert_count }}</h3>
+                <p class="card-text">Alertas Registradas</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card bg-light">
+            <div class="card-body text-center">
+                <h3>{{ current_user.device_code }}</h3>
+                <p class="card-text">Mi Dispositivo</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">Mis Datos</h5>
+            </div>
+            <div class="card-body">
+                <ul class="list-group">
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span>Usuario:</span>
+                        <strong>{{ current_user.username }}</strong>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span>Email:</span>
+                        <strong>{{ current_user.email }}</strong>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span>Dispositivo:</span>
+                        <strong>{{ current_user.device_code }}</strong>
+                    </li>
+                    {% if current_user.age %}
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span>Edad:</span>
+                        <strong>{{ current_user.age }} años</strong>
+                    </li>
+                    {% endif %}
+                    {% if current_user.heart_condition %}
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span>Condición:</span>
+                        <strong class="text-warning">{{ current_user.heart_condition }}</strong>
+                    </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">Acciones Rápidas</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a href="{{ url_for('user.medical_data') }}" class="btn btn-outline-primary">
+                        🏥 Completar Datos Médicos
+                    </a>
+                    <a href="{{ url_for('user.health_report') }}" class="btn btn-outline-info">
+                        📊 Ver Mi Reporte de Salud
+                    </a>
+                    <a href="{{ url_for('user.profile') }}" class="btn btn-outline-success">
+                        👤 Editar Perfil
+                    </a>
+                    <a href="{{ url_for('user.monitoring') }}" class="btn btn-outline-warning">
+                        📈 Ver Monitoreo
+                    </a>
+                    <a href="{{ url_for('user.delete_account') }}" class="btn btn-outline-danger">
+                        🗑️ Eliminar Mi Cuenta
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if recent_data %}
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">Últimas Lecturas</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>BPM</th>
+                                <th>Estado</th>
+                                <th>Fecha/Hora</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for data in recent_data %}
+                            <tr>
+                                <td>{{ data.bpm }}</td>
+                                <td>
+                                    {% if data.is_alert %}
+                                        <span class="badge bg-danger">Alerta</span>
+                                    {% else %}
+                                        <span class="badge bg-success">Normal</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ data.timestamp.strftime('%d/%m/%Y %H:%M:%S') }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
